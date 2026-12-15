@@ -45,6 +45,51 @@ appears once for each.
 A table is blocked for a mode if **any** of its rows has that mode's flag set.
 A table with no rows in `ldr_limitations_full` has no known limitations.
 
+## Example output
+
+From the demo tables in [`demo/fixtures.sql`](demo/fixtures.sql) (a subset):
+
+```sql
+SELECT * FROM ldr_limitations_full ORDER BY table_name, limitation;
+```
+
+```text
+  schema_name |  table_name  | blocks_transactional | blocks_immediate |                                          limitation                                          |                  detail
+--------------+--------------+----------------------+------------------+----------------------------------------------------------------------------------------------+-------------------------------------------
+  public      | accounts     |          f           |        f         | (warning) unique index: a txn that swaps unique values between rows pauses transactional LDR | accounts_email_key
+  public      | accounts     |          f           |        t         | foreign key (not supported in immediate mode)                                                | orders_account_id_fkey
+  public      | fams         |          t           |        t         | multiple column families                                                                     | NULL
+  public      | hash_pk      |          t           |        t         | virtual computed column in primary key                                                       | hash_pk_pkey (crdb_internal_id_shard_16)
+  public      | orders       |          f           |        t         | foreign key (not supported in immediate mode)                                                | orders_account_id_fkey
+  public      | partial_uniq |          f           |        f         | (warning) unique index: a txn that swaps unique values between rows pauses transactional LDR | partial_uniq_email_key
+  public      | partial_uniq |          t           |        f         | partial unique index                                                                         | partial_uniq_email_key
+  public      | trg          |          t           |        t         | has a trigger                                                                                | t1
+(8 rows)
+```
+
+How to read it:
+
+- `orders` and `accounts` are linked by a foreign key. Both can use
+  **transactional** LDR, but neither can use **immediate** LDR. `accounts`
+  also has a unique index, which raises a runtime warning.
+- `partial_uniq` is blocked for transactional LDR only. Use immediate mode, or
+  replace the partial unique index.
+- `fams`, `hash_pk` and `trg` are blocked for both modes.
+- A table with no rows in `ldr_limitations_full` has no known limitations.
+
+The same tables, one row each (the "One row per table" query below):
+
+```text
+  schema_name |  table_name  | blocks_transactional | blocks_immediate | warnings |                                                                 limitations
+--------------+--------------+----------------------+------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------
+  public      | accounts     |          f           |        t         |        1 | foreign key (not supported in immediate mode); (warning) unique index: a txn that swaps unique values between rows pauses transactional LDR
+  public      | hash_pk      |          t           |        t         |        0 | virtual computed column in primary key
+  public      | orders       |          f           |        t         |        0 | foreign key (not supported in immediate mode)
+  public      | partial_uniq |          t           |        f         |        1 | partial unique index; (warning) unique index: a txn that swaps unique values between rows pauses transactional LDR
+  public      | trg          |          t           |        t         |        0 | has a trigger
+(5 rows)
+```
+
 ## Useful queries
 
 Add `AS OF SYSTEM TIME follower_read_timestamp()` after the view name in
