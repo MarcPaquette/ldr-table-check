@@ -1,0 +1,48 @@
+schema_name	table_name	blocks_transactional	blocks_immediate	limitation	detail
+public	accounts	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	accounts_email_key
+public	accounts	f	t	foreign key (not supported in immediate mode)	orders_account_id_fkey
+public	arr_pk	t	t	composite-encoded primary key type (FLOAT/DECIMAL/JSONB/collated string/CITEXT; supported from v27.1)	id double precision[]
+public	citext_pk	t	t	composite-encoded primary key type (FLOAT/DECIMAL/JSONB/collated string/CITEXT; supported from v27.1)	id citext
+public	coll_pk	t	t	composite-encoded primary key type (FLOAT/DECIMAL/JSONB/collated string/CITEXT; supported from v27.1)	id text COLLATE en
+public	comp_col	f	f	(warning) user-defined type column: cannot use CREATE LOGICALLY REPLICATED	p point_t
+public	cyc_a	f	f	(warning) FK reference cycle: a txn forming a cycle pauses transactional LDR	cycle with: cyc_b
+public	cyc_a	f	t	foreign key (not supported in immediate mode)	cyc_a_b_fk
+public	cyc_a	f	t	foreign key (not supported in immediate mode)	cyc_b_a_id_fkey
+public	cyc_b	f	f	(warning) FK reference cycle: a txn forming a cycle pauses transactional LDR	cycle with: cyc_a
+public	cyc_b	f	t	foreign key (not supported in immediate mode)	cyc_a_b_fk
+public	cyc_b	f	t	foreign key (not supported in immediate mode)	cyc_b_a_id_fkey
+public	dec_pk	t	t	composite-encoded primary key type (FLOAT/DECIMAL/JSONB/collated string/CITEXT; supported from v27.1)	id numeric
+public	enum_col	f	f	(warning) user-defined type column: cannot use CREATE LOGICALLY REPLICATED	s status_enum
+public	expr_uniq	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	expr_uniq_expr_key
+public	expr_uniq	t	f	virtual computed column in unique index	expr_uniq_expr_key (expression)
+public	fams	t	t	multiple column families	NULL
+public	float_pk	t	t	composite-encoded primary key type (FLOAT/DECIMAL/JSONB/collated string/CITEXT; supported from v27.1)	id double precision
+public	hash_pk	t	t	virtual computed column in primary key	hash_pk_pkey (crdb_internal_id_shard_16)
+public	hash_uniq	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	hash_uniq_a_key
+public	hash_uniq	t	f	virtual computed column in unique index	hash_uniq_a_key (crdb_internal_a_shard_16)
+public	json_fk	t	f	JSONB column in foreign key	json_fk_j_fkey (j)
+public	json_fk	f	t	foreign key (not supported in immediate mode)	json_fk_j_fkey
+public	json_parent	t	t	composite-encoded primary key type (FLOAT/DECIMAL/JSONB/collated string/CITEXT; supported from v27.1)	j jsonb
+public	json_parent	f	t	foreign key (not supported in immediate mode)	json_fk_j_fkey
+public	json_uc	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	json_uc_j_key
+public	json_uc	t	f	JSONB column in unique constraint/index	json_uc_j_key (j)
+public	ok_tbl	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	ok_tbl_email_key
+public	onupd	t	t	references a UDF	ON UPDATE on a: public.f_double(1)
+public	orders	f	t	foreign key (not supported in immediate mode)	orders_account_id_fkey
+public	partial_uniq	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	partial_uniq_email_key
+public	partial_uniq	t	f	partial unique index	partial_uniq_email_key
+public	rbr	f	f	(warning) user-defined type column: cannot use CREATE LOGICALLY REPLICATED	crdb_region crdb_internal_region
+public	rbr	t	f	REGIONAL BY ROW table	REGIONAL BY ROW
+public	refc	t	t	REFCURSOR column	c
+public	selfref	f	f	(warning) FK reference cycle: a txn forming a cycle pauses transactional LDR	references itself
+public	selfref	f	t	foreign key (not supported in immediate mode)	selfref_parent_fkey
+public	seq_fn	t	t	references a sequence	DEFAULT on a: currval('public.seq1'::regclass)
+public	seq_ref	t	t	references a sequence	DEFAULT on id: nextval('public.seq1'::regclass)
+public	trg	t	t	has a trigger	t1
+public	udf_comp	t	t	references a UDF	computed column b: public.f_double(a)
+public	udf_def	t	t	references a UDF	DEFAULT on a: public.f_double(2)
+public	udf_ref	t	t	references a UDF in a CHECK constraint (blocked unless SKIP SCHEMA CHECK)	constraint check_a: CHECK ((public.f_double(a) > 0))
+public	uwi	t	t	UNIQUE WITHOUT INDEX constraint	unique_a
+public	virt_pk	t	t	virtual computed column in primary key	virt_pk_pkey (b)
+public	virt_uniq	f	f	(warning) unique index: a txn that swaps unique values between rows pauses transactional LDR	virt_uniq_b_key
+public	virt_uniq	t	f	virtual computed column in unique index	virt_uniq_b_key (b)

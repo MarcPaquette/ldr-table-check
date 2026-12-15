@@ -139,8 +139,9 @@ roughly linearly with the number of tables.
 - CockroachDB v26.4, self-hosted.
 - Installing requires `CREATE` on the database's `public` schema.
 - The views only report tables the querying user can see. For a complete
-  report, query as a user with privileges on all tables (for example, a member
-  of `admin`).
+  report, query as a user with `SELECT` on all tables; `admin` isn't needed.
+  Run this after installing (it also covers the two views):
+  `GRANT SELECT ON ALL TABLES IN SCHEMA public TO <user>;`
 - To avoid creating objects, copy the query after `CREATE VIEW ldr_limitations AS`
   in the script and run it directly.
 
@@ -188,3 +189,33 @@ demo/down.sh --wipe   # stop and delete the demo data
 | `demo/fixtures.sql` | Test tables, each commented with the limitation it should hit |
 | `demo/up.sh`, `demo/down.sh` | Start/stop the demo cluster (databases `ldrcheck` and `ldrcheck_dst`) |
 | `demo/verify.sh` | Creates and cancels a real stream per table and mode; reports mismatches |
+| `tests/run.sh` | Test suite used by CI (see [Tests](#tests)) |
+| `tests/expected/ldr_limitations_full.tsv` | Expected view output for the demo tables |
+
+## Tests
+
+Every pull request runs the test suite in GitHub Actions
+(`.github/workflows/test.yml`) against the official
+[`cockroachdb/cockroach`](https://hub.docker.com/r/cockroachdb/cockroach)
+image. It runs on `v26.4.2` (the validated version) and `latest-v26.4`, plus
+ShellCheck on the scripts.
+
+`tests/run.sh` starts the image, loads the demo tables, and checks that:
+
+- the script installs and re-installs cleanly;
+- `ldr_limitations_full` returns exactly the rows in
+  `tests/expected/ldr_limitations_full.tsv`;
+- `ldr_limitations` returns the same rows minus column families;
+- every query documented in this README and in the script header runs;
+- a non-admin user with `SELECT` on the tables sees the same results;
+- every prediction matches real `CREATE LOGICAL REPLICATION STREAM`
+  (`demo/verify.sh`).
+
+Run it locally (needs Docker and python3):
+
+```bash
+tests/run.sh
+IMAGE=cockroachdb/cockroach:latest-v26.4 tests/run.sh
+UPDATE_GOLDEN=1 tests/run.sh   # after an intended change to the views' output
+```
+

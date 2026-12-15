@@ -1,0 +1,43 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck demo/*.sh tests/*.sh
+
+  test:
+    name: views vs ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          # Version the views were validated against.
+          - cockroachdb/cockroach:v26.4.2
+          # Newest v26.4 patch release, to catch behaviour changes early.
+          - cockroachdb/cockroach:latest-v26.4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull image
+        run: docker pull ${{ matrix.image }}
+      - name: Run tests
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: tests/run.sh
