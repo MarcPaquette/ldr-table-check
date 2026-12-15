@@ -31,9 +31,10 @@
 --
 --   Privileges:
 --   * Installing requires CREATE on the database's public schema.
---   * The views only report tables the querying user can see. Run them as a
---     user with privileges on all tables (for example, a member of the admin
---     role) for a complete report.
+--   * The views only report tables the querying user can see. For a complete
+--     report, query as a user with SELECT on all tables; admin isn't needed:
+--       GRANT SELECT ON ALL TABLES IN SCHEMA public TO <user>;
+--     (run after installing; this also grants SELECT on the two views).
 --
 --   Prefer not to create any objects? Copy the query that follows
 --   "CREATE VIEW ldr_limitations AS" below and run it directly.
